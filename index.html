@@ -30,9 +30,9 @@ tr:first-child td{background:#e8f0f2;font-weight:600}.msg{color:#8b1e1e;margin-t
 <div class="tabs" id="mtabs"></div><div id="mbody"></div><button onclick="sair()" style="background:#8b1e1e">Sair</button></div>
 <div id="app" class="hide">
 <div class="card" id="ola"></div><div class="tabs"><button id="tb1" class="on" onclick="aba(1)">Documentos</button><button id="tb3" onclick="aba(3)">Mensagens</button><button id="tb4" onclick="aba(4)">Minha noite</button><button id="tb6" onclick="aba(6)">Agir</button><button id="tb5" onclick="aba(5)">Regras</button><button id="tb2" onclick="aba(2)">Anotações</button></div>
-<div id="a1"><div class="card"><b>Abrir documento</b><p>Digite o código que você recebeu:</p><input id="cod" autocomplete="off"><button onclick="abrir()">Abrir</button><div id="cmsg" class="msg"></div></div>
+<div id="a1"><div class="card"><b>Documentos</b><p>Quando o mestre libera um documento, ele aparece aqui sozinho. Se recebeu um código, digite:</p><input id="cod" autocomplete="off"><button onclick="abrir()">Abrir</button><div id="cmsg" class="msg"></div></div>
 <div id="lista" class="list"></div><div id="ver"></div></div>
-<div id="a3" class="hide"></div><div id="a4" class="hide"><div class="card"><b>Minha noite</b><p>Digite o código pessoal que o mestre te passou:</p><input id="ecod" autocomplete="off" autocapitalize="characters"><button onclick="envelope()">Abrir</button><div id="emsg" class="msg"></div></div><div id="ever"></div></div><div id="a5" class="hide"><div class="card doc"><h2>Como funciona</h2>
+<div id="a3" class="hide"></div><div id="a4" class="hide"><div class="card"><b>Minha noite</b><p>O mestre libera a sua noite no começo da partida e ela aparece aqui. Se recebeu um código pessoal, digite:</p><input id="ecod" autocomplete="off" autocapitalize="characters"><button onclick="envelope()">Abrir</button><div id="emsg" class="msg"></div></div><div id="ever"></div></div><div id="a5" class="hide"><div class="card doc"><h2>Como funciona</h2>
 <p>São <b>8 turnos</b>, das 08h às 16h. Em cada turno você faz <b>uma</b> coisa: uma ação de investigação <b>ou</b> um plantão.</p>
 <p>Todo mundo começa com <b>R$ 3.000</b>. Exames e perícias custam dinheiro. Quem pede gasta o turno; os outros podem ajudar a pagar.</p>
 <p><b>Plantão:</b> você ganha <b>R$ 900</b>, mas fica sem investigar nesse turno e no seguinte. Às vezes um paciente conta algo útil.</p>
@@ -56,7 +56,7 @@ function entrar(){const u=us.value.trim().toLowerCase(),s=USERS[u];let p=null;
 if(u===MU){const t=dec(MU+':'+pw.value.trim(),MBLOB);if(t.startsWith('OK{')){M=JSON.parse(t.slice(2));pw.value='';lmsg.textContent='';login.classList.add('hide');mp.classList.remove('hide');mTab('Ao vivo');return}}
 if(s){const t=dec(u+':'+pw.value.trim(),s);if(t.startsWith('OK{'))p=JSON.parse(t.slice(2))}
 if(!p){lmsg.textContent="Usuário ou senha incorretos.";return}
-U=u;docs=[];lmsg.textContent='';pw.value='';login.classList.add('hide');app.classList.remove('hide');
+U=u;docs=[];lmsg.textContent='';ouvir(u,pw.value.trim());pw.value='';login.classList.add('hide');app.classList.remove('hide');
 const f=p.perfil;ola.innerHTML=(f.cart?`<img src="${f.cart}" alt="Carteira de ${esc(f.nome)}" onclick="this.classList.toggle('big')" class="cart">`:'')+`<b>${esc(f.nome)}</b><br><small>${esc(f.funcao)} · Armário nº ${esc(f.armario)}<br>Marca pessoal: ${esc(f.marca)}<br>Par: ${esc(f.par)}</small><p style="margin:8px 0 0;font-size:14px"><b>O que todos sabem:</b> ${esc(f.rancor)}</p>`;ever.innerHTML='';const ec=st.get('env_'+u,'');if(ec)envelope(ec);
 a3.innerHTML=f.msgs.map(m=>`<div class="card doc"><h2>${esc(m.de)}</h2><div class="t">${esc(m.quando)}</div><p>${esc(m.txt)}</p></div>`).join('');
 enviar({k:'entrou'});for(const x of p.docs)docs.push(x);for(const c of st.get('codigos_'+U,[]))add(tenta(c),c);lista_();ver.innerHTML='';notas.value=st.get('notas_'+U,'');aba(1)}
@@ -74,25 +74,25 @@ function subst(t,s){const k=s.sort?jg(s.sort):null;return t.replace(/\{(K\d|P28|
 function mTab(t){MT=t;mtabs.innerHTML=['Ao vivo','Partida','Jogadores','Ações','Mundo','Eventos','Códigos','Verdade'].map(x=>`<button class="${x===t?'on':''}" onclick="mTab('${x}')">${x}</button>`).join('');mRender()}
 function mRender(){const s=mS(),h=[];const c=x=>`<div class="card doc">${x}</div>`;
 if(MT==='Partida'){const hr=7+s.turno;
-h.push(c(`<h2>Turno ${s.turno} de ${M.turnos} · ${String(hr).padStart(2,'0')}h</h2><p>${esc(M.notas[s.turno]||'Responda às ações; lance gastos e plantões.')}</p><div style="display:flex;gap:8px"><button onclick="mTurno(-1)">◀ Anterior</button><button onclick="mTurno(1)">Próximo ▶</button></div>`));
+h.push(c(`<h2>Turno ${s.turno} de ${M.turnos} · ${String(hr).padStart(2,'0')}h</h2><p>${esc(M.notas[s.turno]||'Responda às ações; lance gastos e plantões.')}</p>${libBtns(M.notas[s.turno]||'','sort')}<div style="display:flex;gap:8px"><button onclick="mTurno(-1)">◀ Anterior</button><button onclick="mTurno(1)">Próximo ▶</button></div>`));
 h.push(c(`<h2>Quem está jogando</h2>${M.jog.map(j=>`<label style="display:block;padding:6px 0"><input type="checkbox" style="width:auto" ${s.emJogo.includes(j.id)?'checked':''} onchange="mJoga('${j.id}',this.checked)"> ${esc(j.nome)}${j.core?'':' (opcional)'}</label>`).join('')}<p class="t">Fixo sem jogador pode ficar marcado: vira personagem do mestre.</p>`));
 h.push(c(`<h2>Assassino</h2><p>${s.sort?(s.ver?'<b>'+esc(jg(s.sort).nome)+'</b>':'●●●●●●'):'Ainda não sorteado.'}</p>${s.sort?`<button onclick="mVer()">${s.ver?'Esconder':'Mostrar'}</button>`:''}<button onclick="mSort()">${s.sort?'Sortear de novo':'Sortear entre quem está jogando'}</button>`));
 h.push(c(`<h2>Nova partida</h2><p>Zera turno, caixa, relatos e sorteio.</p><button id="rz" style="background:#8b1e1e" onclick="mReset(this)">Zerar</button>`))}
 if(MT==='Jogadores'){for(const id of s.emJogo){const j=jg(id),l=s.led[id]||[];
-h.push(c(`<h2>${esc(j.nome)} · ${R$(saldo(s,id))}</h2><p>Usuário <b>${j.login}</b> · senha <b>${j.pin}</b> · código pessoal <b>${s.sort?(s.sort===id?j.ca:j.ci):'(sorteie primeiro)'}</b></p>
+h.push(c(`<h2>${esc(j.nome)} · ${R$(saldo(s,id))}</h2><p>Usuário <b>${j.login}</b> · senha <b>${j.pin}</b> · código pessoal <b>${s.sort?(s.sort===id?j.ca:j.ci):'(sorteie primeiro)'}</b></p>${s.sort?`<button style="width:auto;padding:8px 12px;background:#2e7d4f" onclick="libBtn(this,'${s.sort===id?j.ca:j.ci}','${id}')">Liberar Minha noite</button>`:''}
 <select id="sel_${id}" style="width:100%;font-size:16px;padding:10px;border-radius:8px">${M.precos.map((p,i)=>`<option value="${i}">${esc(p[0])} — ${R$(p[1])}</option>`).join('')}</select>
 <p style="font-size:14px"><b>Objetivo pessoal:</b> ${esc(M.obj[id])} <label><input type="checkbox" style="width:auto" ${s.obj&&s.obj[id]?'checked':''} onchange="mObj('${id}',this.checked)"> cumprido</label></p><div style="display:flex;gap:8px"><button onclick="mLanc('${id}')">Lançar exame</button><button style="background:#2e7d4f" onclick="mPlant('${id}')">+ Plantão ${R$(M.plantao)}</button></div>
 ${l.length?'<table>'+l.map((x,i)=>`<tr><td>T${x.t}</td><td>${esc(x.d)}</td><td style="white-space:nowrap">${R$(x.v)}</td><td><a href="#" onclick="mDel('${id}',${i});return false">✕</a></td></tr>`).join('')+'</table>':''}`))}}
-if(MT==='Ações'){h.push(c(`<input id="af" placeholder="Filtrar (ex.: seringa, Bianca)" oninput="mAF()">`));
-h.push(`<div id="al">${M.acoes.map(a=>`<div class="card doc ac" data-q="${esc((a.join(' ')).toLowerCase())}"><h2>${a[0]} · ${esc(a[2])}</h2><div class="t">${esc(a[1])} · ${a[3]?R$(-a[3]).replace('−',''):'grátis'}</div><p><b>Entregar:</b> ${esc(subst(a[4],s))}</p></div>`).join('')}</div>`)}
+if(MT==='Ações'){h.push(destBar(s));h.push(c(`<input id="af" placeholder="Filtrar (ex.: seringa, Bianca)" oninput="mAF()">`));
+h.push(`<div id="al">${M.acoes.map(a=>`<div class="card doc ac" data-q="${esc((a.join(' ')).toLowerCase())}"><h2>${a[0]} · ${esc(a[2])}</h2><div class="t">${esc(a[1])} · ${a[3]?R$(-a[3]).replace('−',''):'grátis'}</div><p><b>Entregar:</b> ${esc(subst(a[4],s))}</p>${libBtns(subst(a[4],s))}</div>`).join('')}</div>`)}
 if(MT==='Eventos'){h.push(c(`<h2>Convites de cúmplice</h2><p>Digite o código que o jogador te mandou (convite CV ou resposta RS).</p><input id="mcv" autocomplete="off" autocapitalize="characters"><button onclick="mConv()">Ler código</button><div id="mcvo"></div>${s.cumplice?`<p class="t">Cúmplice atual: ${esc(jg(s.cumplice).nome)}</p>`:''}`));h.push(c(`<h2>Tentativa de matar (a partir do T5)</h2><p>O sistema decide. Chance base de 50%.</p><label style="display:block;padding:6px 0"><input type="checkbox" id="ev_vig" style="width:auto"> Alvo vigiado (chance cai para 17%)</label><label style="display:block;padding:6px 0"><input type="checkbox" id="ev_cum" style="width:auto" ${s.cumplice?'checked':''}> Tem cúmplice ajudando (+17%)</label><button style="background:#8b1e1e" onclick="mMatar()">Tentar</button><div id="dk"></div>`));
 h.push(c(`<h2>Favor do Cadu</h2><p>Se a Thamiris for a sorteada e pedir ao marido para atrasar um laudo em um turno. 1º pedido: 67% · 2º: 33% · do 3º em diante ele sempre desconfia.</p><button onclick="mCadu()">Pedir ao Cadu</button><div id="dc"></div>`));
 h.push(c(`<h2>Plantão</h2><p>O relato de paciente sai sozinho quando você toca em "+ Plantão" na aba Jogadores (1 chance em 3).</p><p class="t">Relatos já entregues: ${s.rel} de ${M.relatos.length}</p>`))}
-if(MT==='Códigos'){const k=s.sort?jg(s.sort):null;
-h.push(c(`<h2>Kit do sorteado</h2>${k?'<table>'+Object.entries(k.kit).map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')+`<tr><td>P20</td><td><b>${M.p20[k.id==='vasques'?'vasques':'normal']}</b></td></tr></table><p>Álibis firmes (P34): ${s.emJogo.filter(i=>i!==k.id).map(i=>esc(jg(i).curto)+' <b>'+jg(i).p34+'</b>').join(' · ')}</p>`:'<p>Sorteie primeiro.</p>'}`));
-h.push(c(`<h2>Bilhetes do assassino</h2><table>${Object.entries(M.bil).map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('')}</table>`));
+if(MT==='Códigos'){const k=s.sort?jg(s.sort):null;h.push(destBar(s));
+h.push(c(`<h2>Kit do sorteado</h2>${k?'<table>'+Object.entries(k.kit).map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b> ${libBtns(b)}</td></tr>`).join('')+`<tr><td>P20</td><td><b>${M.p20[k.id==='vasques'?'vasques':'normal']}</b></td></tr></table><p>Álibis firmes (P34): ${s.emJogo.filter(i=>i!==k.id).map(i=>esc(jg(i).curto)+' <b>'+jg(i).p34+'</b>').join(' · ')}</p>`:'<p>Sorteie primeiro.</p>'}`));
+h.push(c(`<h2>Bilhetes do assassino</h2><table>${Object.entries(M.bil).map(([a,b])=>`<tr><td>${a}</td><td><b>${b}</b> ${libBtns(b,'sort')}</td></tr>`).join('')}</table>`));
 h.push(c(`<h2>Relatos de pacientes</h2><table>${M.relatos.map(r=>`<tr><td>${r.r}</td><td>${esc(r.q)}</td><td><b>${r.c}</b></td></tr>`).join('')}</table>`));
-h.push(c(`<h2>Pistas</h2><table>${M.codigos.map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b></td></tr>`).join('')}</table>`))}
+h.push(c(`<h2>Pistas</h2><table>${M.codigos.map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td><td><b>${esc(x[2])}</b> ${libBtns(x[2])}</td></tr>`).join('')}</table>`))}
 if(MT==='Mundo')h.push(mMundo(s,c));
 if(MT==='Ao vivo'){mLive();h.push(mVivo(s,c))}
 if(MT==='Verdade')h.push(c(`<h2>A verdade</h2>${M.verdade.map(v=>`<p>${esc(v)}</p>`).join('')}<p class="t">Detalhes completos no Dossiê do Mestre.</p>`));
@@ -103,9 +103,9 @@ function mTurno(d){const s=mS();s.turno=Math.min(M.turnos,Math.max(1,s.turno+d))
 function mJoga(id,on){const s=mS();s.emJogo=on?[...new Set([...s.emJogo,id])]:s.emJogo.filter(x=>x!==id);mSave(s)}
 function mSort(){const s=mS();if(!s.emJogo.length)return;s.sort=s.emJogo[Math.floor(Math.random()*s.emJogo.length)];s.ver=false;mSave(s)}
 function mVer(){const s=mS();s.ver=!s.ver;mSave(s)}
-function mReset(b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}MS_.set(null);mRender()}
+function mReset(b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}MS_.set(null);mInicio(mS());mRender()}
 function mLanc(id){const s=mS(),p=M.precos[+document.getElementById('sel_'+id).value];(s.led[id]=s.led[id]||[]).push({t:s.turno,d:p[0],v:-p[1]});mSave(s)}
-function mPlant(id){const s=mS();let d='Plantão';if(rng(3)===0&&s.rel<M.relatos.length){const r=M.relatos[s.rel++];d+=` — paciente contou! Relato ${r.r}: código ${r.c}`}else d+=' — nenhum paciente contou nada';(s.led[id]=s.led[id]||[]).push({t:s.turno,d,v:M.plantao});mSave(s)}
+function mPlant(id){const s=mS();let d='Plantão';if(rng(3)===0&&s.rel<M.relatos.length){const r=M.relatos[s.rel++];d+=` — paciente contou! Relato ${r.r}: código ${r.c}`;libera(r.c,id)}else d+=' — nenhum paciente contou nada';(s.led[id]=s.led[id]||[]).push({t:s.turno,d,v:M.plantao});mSave(s)}
 function mDel(id,i){const s=mS();s.led[id].splice(i,1);mSave(s)}
 function mAF(){const q=af.value.toLowerCase();document.querySelectorAll('.ac').forEach(e=>e.style.display=e.dataset.q.includes(q)?'':'none')}
 function rng(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
@@ -134,8 +134,8 @@ if(d.p==='BL'&&d.t===i){cod.value='';cmsg.textContent='';ver.innerHTML=`<div cla
 cmsg.textContent='Este código não é para você.';return true}
 function convRes(s,t,re){cv_res.innerHTML=`<p>Sua resposta: <b>${re?'aceitei':'recusei'}</b>. Mande este código ao mestre:</p><h2 style="font-size:26px">${encI((s*9+t)*2+re,'RS')}</h2>`;enviar({k:'resposta',cod:encI((s*9+t)*2+re,'RS')+(re?' (aceitou)':' (recusou)')})}
 function mConv(){const d=decI(mcv.value.trim()),s=mS();if(!d){mcvo.innerHTML='<p class="msg">Código inválido.</p>';return}
-if(d.p==='CV')mcvo.innerHTML=`<h2>Convite</h2><p>De <b>${esc(TEAM[d.s].nome)}</b>${d.an?' (anônimo para o convidado)':''} para <b>${esc(TEAM[d.t].nome)}</b>:</p><p>“${esc(CONV[d.m])}”</p><p>Passe o mesmo código, <b>${mcv.value.trim().toUpperCase()}</b>, para ${esc(TEAM[d.t].nome)}. Ele abre em Documentos.</p>`;
-else{if(d.re){s.cumplice=TEAM[d.t].id;MS_.set(s)}mcvo.innerHTML=`<h2>${esc(TEAM[d.t].nome)} ${d.re?'aceitou':'recusou'}</h2><p>${d.re?'Agora é cúmplice de '+esc(TEAM[d.s].nome)+'. Na tentativa de matar, a opção de cúmplice já vem marcada.':'Não há cúmplice.'}</p><p>Passe o código <b>${mcv.value.trim().toUpperCase()}</b> para ${esc(TEAM[d.s].nome)}. Ele abre em Documentos ou em Minha noite.</p>`}}
+if(d.p==='CV')mcvo.innerHTML=`<h2>Convite</h2><p>De <b>${esc(TEAM[d.s].nome)}</b>${d.an?' (anônimo para o convidado)':''} para <b>${esc(TEAM[d.t].nome)}</b>:</p><p>“${esc(CONV[d.m])}”</p>${libBtns(mcv.value.trim().toUpperCase(),TEAM[d.t].id)}`;
+else{if(d.re){s.cumplice=TEAM[d.t].id;MS_.set(s)}mcvo.innerHTML=`<h2>${esc(TEAM[d.t].nome)} ${d.re?'aceitou':'recusou'}</h2><p>${d.re?'Agora é cúmplice de '+esc(TEAM[d.s].nome)+'. Na tentativa de matar, a opção de cúmplice já vem marcada.':'Não há cúmplice.'}</p>${libBtns(mcv.value.trim().toUpperCase(),TEAM[d.s].id)}`}}
 
 
 const sel=(id,arr)=>`<select id="${id}" style="width:100%;font-size:16px;padding:10px;border-radius:8px;margin:4px 0">${arr.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>`;
@@ -158,7 +158,7 @@ function blGerar(){const n=(me()*9+(+bl_t.value))*6+(+bl_m.value);bl_o.innerHTML
 function mMundo(s,c){const opts=s.emJogo.map(i=>[i,jg(i).nome]),so=(id,a)=>`<select id="${id}" style="width:100%;font-size:16px;padding:10px;border-radius:8px;margin:4px 0">${a.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select>`;
 return [
 c(`<h2>Ação livre (improviso)</h2><p>Para pedidos fora do catálogo. O sistema sugere o tipo de resultado.</p><button onclick="mImpro()">Sortear resultado</button><div id="mi_o"></div>`),
-c(`<h2>Mapa do hospital</h2>${M.locais.map(l=>`<p><b>${esc(l[0])}</b> <small>(${esc(l[1])})</small><br>${esc(subst(l[3],s))}</p>`).join('')}`),
+c(`<h2>Mapa do hospital</h2>${destBar(s)}${M.locais.map(l=>`<p><b>${esc(l[0])}</b> <small>(${esc(l[1])})</small><br>${esc(subst(l[3],s))}<br>${libBtns(subst(l[3],s))}</p>`).join('')}`),
 c(`<h2>Vigiar</h2><p>No fim do turno, conte ao vigia, em segredo, o que o alvo fez: a ação, o plantão ou nada. Se o alvo for o assassino e tentou matar, destruir provas ou convidar alguém, conte que ele "fez algo escondido" sem dizer o quê.</p>`),
 c(`<h2>Revista escondida</h2>${so('rv_q',opts)}<p style="margin:2px 0">revista o armário de</p>${so('rv_a',opts)}<label style="display:block;padding:6px 0"><input type="checkbox" id="rv_d" style="width:auto"> O assassino já destruiu as provas</label><button onclick="mRev()">Tentar (50%)</button><div id="rv_r"></div>`),
 c(`<h2>Suborno e informação</h2>${so('sb_p',M.subornos.map((x,j)=>[j,x[0]+' — R$ '+x[1]+' ('+Math.round(x[2]/6*100)+'%)']))}<p style="margin:2px 0">quem paga</p>${so('sb_q',opts)}<button onclick="mSub()">Tentar</button><div id="sb_r"></div>`),
@@ -168,11 +168,11 @@ c(`<h2>Prisão antes das 16h</h2>${so('pr_a',opts)}<button style="background:#8b
 ].join('')}
 function mImpro(){const r=M.improviso[rng(6)];mi_o.innerHTML=`<h2>${esc(r[0])}</h2><p>${esc(r[1])}</p>`}
 function mRev(){const s=mS(),a=rv_a.value,q=rv_q.value;if(a===q){rv_r.innerHTML='<p>Escolha outra pessoa.</p>';return}const ok=rng(2);
-rv_r.innerHTML=ok?`<h2>Conseguiu</h2><p>No armário de ${esc(jg(a).nome)}: ${esc(M.itens[a])}</p>${a===s.sort&&!rv_d.checked?`<p>Também: jaleco manchado e a pasta preta. Entregue P28 · <b>${jg(a).kit.P28}</b></p>`:''}`:`<h2>Pego!</h2><p>${esc(jg(a).nome)} viu ${esc(jg(q).nome)} mexendo no armário. Conte isso a ${esc(jg(a).nome)}.</p>`}
+rv_r.innerHTML=ok?`<h2>Conseguiu</h2><p>No armário de ${esc(jg(a).nome)}: ${esc(M.itens[a])}</p>${a===s.sort&&!rv_d.checked?`<p>Também: jaleco manchado e a pasta preta (P28).</p>${libBtns(jg(a).kit.P28,q)}`:''}`:`<h2>Pego!</h2><p>${esc(jg(a).nome)} viu ${esc(jg(q).nome)} mexendo no armário. Conte isso a ${esc(jg(a).nome)}.</p>`}
 function mSub(){const s=mS(),x=M.subornos[+sb_p.value],q=sb_q.value;(s.led[q]=s.led[q]||[]).push({t:s.turno,d:'Suborno: '+x[0],v:-x[1]});MS_.set(s);
-sb_r.innerHTML=rng(6)<x[2]?`<h2>Deu certo</h2><p>${esc(subst(x[3],s))}</p>`:`<h2>Não deu</h2><p>${esc(x[4])}</p>`;sb_r.insertAdjacentHTML('beforeend',`<p class="t">R$ ${x[1]} lançados no caixa de ${esc(jg(q).nome)}.</p>`)}
+sb_r.innerHTML=rng(6)<x[2]?`<h2>Deu certo</h2><p>${esc(subst(x[3],s))}</p>${libBtns(subst(x[3],s),q)}`:`<h2>Não deu</h2><p>${esc(x[4])}</p>`;sb_r.insertAdjacentHTML('beforeend',`<p class="t">R$ ${x[1]} lançados no caixa de ${esc(jg(q).nome)}.</p>`)}
 function mEmp(){const s=mS(),a=em_a.value,b=em_b.value,v=Math.abs(+em_x.value||0);if(!v||a===b)return;(s.led[a]=s.led[a]||[]).push({t:s.turno,d:'Empréstimo para '+jg(b).curto,v:-v});(s.led[b]=s.led[b]||[]).push({t:s.turno,d:'Empréstimo de '+jg(a).curto,v});MS_.set(s);em_r.innerHTML=`<p>Lançado: ${R$(v)} de ${esc(jg(a).curto)} para ${esc(jg(b).curto)}.</p>`}
-function mBl(){const d=decI(bl_x.value.trim());bl_r.innerHTML=!d||d.p!=='BL'?'<p class="msg">Código inválido.</p>':`<p>De <b>${esc(TEAM[d.s].nome)}</b> para <b>${esc(TEAM[d.t].nome)}</b>: “${esc(BLA[d.m])}”</p><p>Passe o código <b>${bl_x.value.trim().toUpperCase()}</b> a ${esc(TEAM[d.t].nome)}.</p>`}
+function mBl(){const d=decI(bl_x.value.trim());bl_r.innerHTML=!d||d.p!=='BL'?'<p class="msg">Código inválido.</p>':`<p>De <b>${esc(TEAM[d.s].nome)}</b> para <b>${esc(TEAM[d.t].nome)}</b>: “${esc(BLA[d.m])}”</p>${libBtns(bl_x.value.trim().toUpperCase(),TEAM[d.t].id)}`}
 function mPris(b){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para confirmar';return}b.dataset.ok='';b.textContent='Prender';const s=mS(),a=pr_a.value;
 if(a===s.sort){pr_r.innerHTML=`<h2>Prenderam o assassino</h2><p>${esc(jg(a).nome)} é o culpado. Vá para a acusação: com provas de motivo, meio e oportunidade, é o final Justiça; sem elas, Acusação fraca.</p>`;return}
 for(const i of s.emJogo)if(i!==a)(s.led[i]=s.led[i]||[]).push({t:s.turno,d:'Prisão errada de '+jg(a).curto,v:-500});MS_.set(s);
@@ -200,9 +200,31 @@ return c(`<h2>${esc(j.nome)}${l.some(v=>v.k==='objetivo')?' · objetivo cumprido
 <p style="font-size:14px"><b>Objetivo:</b> ${esc(M.obj[j.id])}</p>${ped.map(v=>`<p style="font-size:14px">${hm(v.t)} · ${esc(v.txt)}</p>`).join('')}${docs.length?`<p class="t">Abriu: ${esc(docs.join(', '))}</p>`:''}`)}).join('');
 const feed=LV.ev.slice(-30).reverse().map(v=>{const j=M.jog.find(x=>x.login===v.u);return `<p style="font-size:14px;margin:4px 0">${hm(v.t)} · <b>${esc(j?j.curto:v.u)}</b> ${esc(evTxt(v))}</p>`}).join('')||'<p>Nada ainda.</p>';
 return c(`<h2>Ao vivo</h2><p>${LV.erro?'Este navegador não permite a conexão segura (abra pelo link do GitHub).':LV.ok?'Conectado. As ações dos jogadores aparecem aqui sozinhas.':'Conectando…'} ${LV.ev.length} eventos.</p><button onclick="mDesde()">Começar partida nova (esconde eventos anteriores)</button>`)+cards+c(`<h2>Últimos eventos</h2>${feed}`)}
-function mDesde(){const s=mS();s.desde=Math.floor(Date.now()/1000);MS_.set(s);LV.ev=[];if(LV.es){LV.es.close();LV.es=null}mLive();mRender()}
+async function mDesde(){const s=mS();s.desde=Math.floor(Date.now()/1000);await mInicio(s);LV.ev=[];if(LV.es){LV.es.close();LV.es=null}mLive();mRender()}
 
-function sair(){mp.classList.add('hide');M=null;ever.innerHTML='';U='';docs=[];app.classList.add('hide');news.classList.remove('hide');us.value='';lista.innerHTML='';ver.innerHTML=''}
+
+async function kp(l,p){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(l+':'+p+':pf'));return crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt'])}
+let DEST='todos';
+async function libera(code,dest){const s=mS(),alvos=dest==='todos'?s.emJogo:dest==='sort'?(s.sort?[s.sort]:[]):[dest];let ok=0;
+for(const id of alvos){try{const j=jg(id),k=await kp(j.login,j.pin),iv=crypto.getRandomValues(new Uint8Array(12));
+const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({g:s.jogo||'0',c:code})));
+const r=await fetch('https://ntfy.sh/'+TOPIC+'m',{method:'POST',body:'L.'+b64(iv)+'.'+b64(ct)});if(r.ok){ok++;(s.lib=s.lib||[]).push({t:Date.now(),c:code,id})}}catch(x){}}
+MS_.set(s);return [ok,alvos.length]}
+async function libBtn(b,code,dest){b.disabled=true;b.textContent='Enviando…';const [ok,n]=await libera(code,dest||DEST);b.textContent=n?(ok===n?'Liberado ✓':'Falhou ('+ok+'/'+n+')'):'Sorteie primeiro';b.disabled=false}
+const destBar=s=>`<div class="card"><b>Liberar documentos para</b><select onchange="DEST=this.value" style="width:100%;font-size:16px;padding:10px;border-radius:8px;margin-top:6px"><option value="todos" ${DEST==='todos'?'selected':''}>Todos que estão jogando</option>${s.emJogo.map(i=>`<option value="${i}" ${DEST===i?'selected':''}>${esc(jg(i).nome)}</option>`).join('')}</select></div>`;
+function libBtns(t,dest){const vistos=new Set(),out=[];for(const m of String(t).matchAll(/[A-Za-z0-9#]+(?:-[A-Z0-9]{3,4})?/g)){const c=m[0];if(vistos.has(c)||c.length<4)continue;vistos.add(c);if(tenta(c.toLowerCase())||decI(c))out.push(c)}
+return out.map(c=>`<button style="width:auto;padding:8px 12px;margin:4px 6px 0 0;background:#2e7d4f" onclick="libBtn(this,'${c}'${dest?`,'${dest}'`:''})">Liberar ${esc(c)}</button>`).join('')}
+async function mInicio(s){s.jogo=Math.random().toString(36).slice(2,8);MS_.set(s);try{await fetch('https://ntfy.sh/'+TOPIC+'m',{method:'POST',body:'I.'+s.jogo})}catch(x){}}
+let KEYP=null,PL=null,G=null;
+async function ouvir(u,p){try{KEYP=await kp(u,p);if(PL)PL.close();PL=new EventSource('https://ntfy.sh/'+TOPIC+'m/sse?since=all');
+PL.onmessage=async e=>{try{const d=JSON.parse(e.data),m=d.message||'';if(m.startsWith('I.')){G=m.slice(2);return}if(!m.startsWith('L.')||!KEYP)return;
+const [,iv,ct]=m.split('.');const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv)},KEYP,ub64(ct))));if(v.g!==(G||'0'))return;receber(v.c)}catch(x){}}}catch(x){}}
+function receber(c){const lc=c.toLowerCase();if(ENVS[U]&&ENVS[U].some(x=>dec(U+':'+lc,x).startsWith('OK{'))){envelope(lc);aviso('O mestre liberou a sua aba Minha noite.');return}
+const d=tenta(lc);if(d){add(d,lc);aviso('Novo documento: '+d.map(x=>x.titulo).join(', '));return}
+if(decI(c)){aba(1);convAbrir(lc);aviso('Você recebeu algo em segredo. Veja em Documentos.')}}
+function aviso(t){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.style.cssText='position:sticky;bottom:10px;margin:10px;padding:12px 14px;border-radius:10px;background:#1d4e5f;color:#fff;font-size:15px;box-shadow:0 2px 8px #0004';document.querySelector('main').appendChild(b)}b.textContent=t;b.onclick=()=>b.remove();clearTimeout(b._t);b._t=setTimeout(()=>b.remove(),8000)}
+
+function sair(){if(PL){PL.close();PL=null}KEYP=null;mp.classList.add('hide');M=null;ever.innerHTML='';U='';docs=[];app.classList.add('hide');news.classList.remove('hide');us.value='';lista.innerHTML='';ver.innerHTML=''}
 function add(d,c){if(!d)return;for(const x of d)if(!docs.some(y=>y.id===x.id))docs.push(x);const cs=st.get('codigos_'+U,[]);if(!cs.includes(c)){cs.push(c);st.set('codigos_'+U,cs)}lista_()}
 function abrir(){const c=cod.value.trim().toLowerCase();if(convAbrir(c))return;const d=tenta(c);if(!d){cmsg.textContent="Código inválido.";return}
 cmsg.textContent="";cod.value="";add(d,c);enviar({k:'doc',ids:d.map(x=>x.id).join('+')});mostra(d[0].id)}
