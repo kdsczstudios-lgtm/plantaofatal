@@ -95,7 +95,7 @@ function saldo(s,id){return M.saldo+(s.led[id]||[]).reduce((a,x)=>a+x.v,0)}
 function subst(t,s){const k=s.sort?jg(s.sort):null;return t.replace(/\{(K\d|P28|P34|P20)\}/g,(_,x)=>!k?'(sorteie primeiro)':x==='P34'?'firmes: '+s.emJogo.filter(i=>i!==s.sort).map(i=>jg(i).curto+' '+jg(i).p34).join(' · ')+' · K1 '+k.kit.K1:x==='P20'?M.p20[k.id==='vasques'?'vasques':'normal']:k.kit[x])}
 function mTab(t){MT=t;mtabs.innerHTML=['Ao vivo','Partida','Jogadores','Ações','Mundo','Eventos','Códigos','Verdade'].map(x=>`<button class="${x===t?'on':''}" onclick="mTab('${x}')">${x}</button>`).join('');mRender()}
 function mRender(){const s=mS(),h=[];const c=x=>`<div class="card doc">${x}</div>`;
-if(MT==='Partida'){const hr=7+s.turno;
+if(MT==='Partida'){const hr=7+s.turno;h.push(c(`<h2>Resetar tudo</h2><p>Apaga sorteio, caixa, turnos, Cadu, cúmplice, objetivos, respostas e documentos liberados, limpa o Ao vivo e zera o celular de todos os jogadores (documentos, noite e anotações). Não dá para desfazer.</p><button id="rst" style="background:#8b1e1e" onclick="mReset(this)">Resetar tudo</button>`));
 h.push(c(`<h2>Turno ${s.turno} de ${M.turnos} · ${String(hr).padStart(2,'0')}h</h2><p>${esc(M.notas[s.turno]||'Responda às ações; lance gastos e plantões.')}</p>${libBtns(M.notas[s.turno]||'','sort')}<div style="display:flex;gap:8px"><button onclick="mTurno(-1)">◀ Anterior</button><button onclick="mTurno(1)">Próximo ▶</button></div>`));
 h.push(c(`<h2>Quem está jogando</h2>${M.jog.map(j=>`<label style="display:block;padding:6px 0"><input type="checkbox" style="width:auto" ${s.emJogo.includes(j.id)?'checked':''} onchange="mJoga('${j.id}',this.checked)"> ${esc(j.nome)}${j.core?'':' (opcional)'}</label>`).join('')}<p class="t">Fixo sem jogador pode ficar marcado: vira personagem do mestre.</p>`));
 h.push(c(`<h2>Assassino</h2><p>${s.sort?(s.ver?'<b>'+esc(jg(s.sort).nome)+'</b>':'●●●●●●'):'Ainda não sorteado.'}</p>${s.sort?`<button onclick="mVer()">${s.ver?'Esconder':'Mostrar'}</button>`:''}<button onclick="mSort()">${s.sort?'Sortear de novo':'Sortear entre quem está jogando'}</button>`));
@@ -239,7 +239,7 @@ return out.map(c=>`<button style="width:auto;padding:8px 12px;margin:4px 6px 0 0
 async function mInicio(s){s.jogo=Math.random().toString(36).slice(2,8);MS_.set(s);try{await fetch('https://ntfy.sh/'+TOPIC+'m',{method:'POST',body:'I.'+s.jogo})}catch(x){}}
 let KEYP=null,PL=null,G=null;
 async function ouvir(u,p){try{KEYP=await kp(u,p);if(PL)PL.close();PL=new EventSource('https://ntfy.sh/'+TOPIC+'m/sse?since=all');
-const visto=new Set();PL.onmessage=async e=>{try{const d=JSON.parse(e.data),m=d.message||'';if(visto.has(d.id))return;visto.add(d.id);if(m.startsWith('I.')){G=m.slice(2);return}if(!m.startsWith('L.')||!KEYP)return;
+const visto=new Set();PL.onmessage=async e=>{try{const d=JSON.parse(e.data),m=d.message||'';if(visto.has(d.id))return;visto.add(d.id);if(m.startsWith('I.')){G=m.slice(2);const k='jogo_'+U,ant=st.get(k,0);if(d.time>ant){st.set(k,d.time);if(ant){zera();aviso('O mestre começou uma partida nova. Seu celular foi zerado.')}}return}if(!m.startsWith('L.')||!KEYP)return;
 const [,iv,ct]=m.split('.');const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv)},KEYP,ub64(ct))));if(v.g!==(G||'0'))return;if(v.r!==undefined)resposta(v);else receber(v.c)}catch(x){}}}catch(x){}}
 function receber(c){const lc=c.toLowerCase();if(ENVS[U]&&ENVS[U].some(x=>dec(U+':'+lc,x).startsWith('OK{'))){envelope(lc);aviso('O mestre liberou a sua aba Minha noite.');return}
 const d=tenta(lc);if(d){add(d,lc);aviso('Novo documento: '+d.map(x=>x.titulo).join(', '));return}
@@ -259,6 +259,11 @@ return dado?`<div style="margin:2px 0 10px 12px;font-size:14px;color:#2e7d4f">Re
 let SESS=1800;function sessao(nome,setor){SESS=1800;sbar.classList.remove('hide');sbar.innerHTML=`<span>Usuário: <b>${esc(nome)}</b></span><span>Setor: <b>${esc(setor)}</b></span><span>Sessão expira em <b id="sx">30:00</b></span>`}
 document.addEventListener('click',()=>{SESS=1800});
 setInterval(()=>{const d=new Date();relogio.textContent=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR');if(SESS>60)SESS--;const x=document.getElementById('sx');if(x)x.textContent=String(Math.floor(SESS/60)).padStart(2,'0')+':'+String(SESS%60).padStart(2,'0')},1000);
+
+async function mReset(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Resetar tudo'}},5000);return}
+b.disabled=true;b.textContent='Resetando…';st.set('mestre_state',null);const s=mS();s.desde=Math.floor(Date.now()/1000);await mInicio(s);
+LV.ev=[];LV.vistos=new Set();if(LV.es){LV.es.close();LV.es=null}MT='Partida';mRender();aviso('Tudo resetado. Partida nova pronta.')}
+function zera(){docs=[];st.set('codigos_'+U,[]);st.set('env_'+U,'');st.set('notas_'+U,'');try{notas.value=''}catch(x){}ever.innerHTML='';ver.innerHTML='';lista_()}
 function sair(){sbar.classList.add('hide');if(PL){PL.close();PL=null}KEYP=null;mp.classList.add('hide');M=null;ever.innerHTML='';U='';docs=[];app.classList.add('hide');news.classList.remove('hide');us.value='';lista.innerHTML='';ver.innerHTML=''}
 function add(d,c){if(!d)return;for(const x of d)if(!docs.some(y=>y.id===x.id))docs.push(x);const cs=st.get('codigos_'+U,[]);if(!cs.includes(c)){cs.push(c);st.set('codigos_'+U,cs)}lista_()}
 function abrir(){const c=cod.value.trim().toLowerCase();if(convAbrir(c))return;const d=tenta(c);if(!d){cmsg.textContent="Código inválido.";return}
