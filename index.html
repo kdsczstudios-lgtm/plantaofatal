@@ -34,6 +34,14 @@ tr:first-child td{background:#e3ebf0;font-weight:600;font-size:12px;text-transfo
 .lgpd{font-size:11px;color:var(--mu);border-top:1px solid #e3e9ed;margin-top:12px;padding-top:8px;line-height:1.4}
 .np{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0002;margin-bottom:12px}.np .brand{background:#b3121b;color:#fff;font-weight:800;padding:8px 14px;letter-spacing:.02em}.np svg{display:block;width:100%;height:auto}.np .cap{font-size:12px;color:#777;padding:4px 14px 0}.np h1{font-size:22px;line-height:1.2;margin:10px 14px 4px}.np .meta{font-size:12px;color:#777;margin:0 14px 6px}.np p{margin:8px 14px;line-height:1.5}.np button{width:auto;margin:10px 14px 14px;padding:11px 16px}
 #ola{overflow:hidden}.cart{float:right;width:96px;margin:0 0 6px 10px;border-radius:6px;box-shadow:0 1px 4px #0003;cursor:zoom-in}.cart.big{float:none;display:block;width:100%;max-width:340px;margin:0 auto 10px;cursor:zoom-out}
+.ntf{background:linear-gradient(135deg,#e7a6c8,#b47ad9 45%,#7b4fe0);border-radius:6px;padding:16px 12px 12px;margin-bottom:10px}
+.ntf-h{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:15px;margin:0 6px 10px;opacity:.95}.ntf-n{background:#ffffff55;border-radius:10px;padding:1px 8px;font-size:12px}
+.ntf-c{display:flex;gap:12px;align-items:flex-start;background:#fbeefbe6;backdrop-filter:blur(8px);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px #4a1d8a22;cursor:pointer}
+.ntf-c.pilha{margin-bottom:22px;box-shadow:0 2px 8px #4a1d8a22,0 9px 0 -4px #f3ddf6cc,0 16px 0 -9px #e9cdeeaa}
+.ntf-a{flex:none;width:44px;height:44px;border-radius:12px;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.ntf-b{flex:1;min-width:0}.ntf-t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#222}.ntf-t span{color:#777;font-size:12px;white-space:nowrap}
+.ntf-p{font-size:14px;color:#555;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntf-c.ab .ntf-p{white-space:normal;color:#333;line-height:1.4}
+.ntf-d{text-align:center;color:#ffffffcc;font-size:12px;margin-top:2px}
 </style></head><body>
 <header style="display:flex;gap:12px;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="40" height="40">
   <circle cx="60" cy="60" r="58" fill="#1d4e5f"/>
@@ -76,7 +84,7 @@ if(s){const t=dec(u+':'+pw.value.trim(),s);if(t.startsWith('OK{'))p=JSON.parse(t
 if(!p){lmsg.textContent="Usuário ou senha incorretos.";return}
 U=u;docs=[];lmsg.textContent='';sessao(u,p.perfil.funcao);ouvir(u,pw.value.trim());pw.value='';login.classList.add('hide');app.classList.remove('hide');
 const f=p.perfil;ola.innerHTML=(f.cart?`<img src="${f.cart}" alt="Carteira de ${esc(f.nome)}" onclick="this.classList.toggle('big')" class="cart">`:'')+`<div style="font-weight:600">${esc(f.nome)}</div><small style="color:var(--mu)">${esc(f.funcao)} · Armário ${esc(f.armario)}</small><details style="margin-top:6px;font-size:14px"><summary style="color:var(--az2)">Meu perfil</summary><p style="margin:6px 0">Marca pessoal: ${esc(f.marca)}<br>Par: ${esc(f.par)}</p><p style="margin:6px 0"><b>O que todos sabem:</b> ${esc(f.rancor)}</p></details>`;ever.innerHTML=NOITE0;EVG=null;
-a3.innerHTML=f.msgs.map(m=>`<div class="card doc"><h2>${esc(m.de)}</h2><div class="t">${esc(m.quando)}</div><p>${esc(m.txt)}</p></div>`).join('');
+a3.innerHTML=notifs(f.msgs);
 enviar({k:'entrou'});for(const x of p.docs)docs.push(x);lista_();ver.innerHTML='';notas.value=st.get('notas_'+U,'');aba(1)}
 const NOITE0='<div class="card" style="color:var(--mu)">Sua noite aparece aqui quando o mestre liberar.</div>';
 function envelope(c){c=String(c||'').trim().toLowerCase();for(const x of ENVS[U]){const t=dec(U+':'+c,x);if(t.startsWith('OK{')){const d=JSON.parse(t.slice(2));st.set('env_'+U,c);EVG=GV;if(!ENVIOU[U]){ENVIOU[U]=1;enviar({k:'envelope',tipo:d.tipo})}
@@ -250,6 +258,11 @@ async function mReset(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque d
 b.disabled=true;b.textContent='Resetando…';st.set('mestre_state',null);const s=mS();s.desde=Math.floor(Date.now()/1000);await mInicio(s);
 LV.ev=[];LV.vistos=new Set();if(LV.es){LV.es.close();LV.es=null}MT='Partida';mRender();aviso('Tudo resetado. Partida nova pronta.')}
 function zera(){docs=docs.filter(x=>!x.g||x.g===G);st.set('codigos_'+U,[]);st.set('env_'+U,'');st.set('notas_'+U,'');try{notas.value=''}catch(x){}ever.innerHTML=NOITE0;EVG=null;ver.innerHTML='';lista_()}
+
+function notifs(ms){const cor=['#4a90e2','#34b84a','#e8833a','#9b59b6','#e2445c','#1fa3a3'];
+const ini=n=>n.replace(/^(Dra?\.|Enf\.|Sr\.?|Sra\.?)\s*/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const h=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%cor.length;
+return `<div class="ntf"><div class="ntf-h"><span>Perdidas</span><span class="ntf-n">${ms.length}</span></div>${ms.map((m,i)=>`<div class="ntf-c${i===0&&ms.length>1?' pilha':''}" onclick="this.classList.toggle('ab')"><div class="ntf-a" style="background:${cor[h(m.de)]}">${esc(ini(m.de))}</div><div class="ntf-b"><div class="ntf-t"><b>${esc(m.de)}</b><span>${esc(m.quando)}</span></div><div class="ntf-p">${esc(m.txt)}</div></div></div>`).join('')}<div class="ntf-d">Toque numa mensagem para ler inteira</div></div>`}
 function sair(){sbar.classList.add('hide');if(PL){PL.close();PL=null}KEYP=null;mp.classList.add('hide');M=null;ever.innerHTML='';U='';docs=[];app.classList.add('hide');news.classList.remove('hide');us.value='';lista.innerHTML='';ver.innerHTML=''}
 function add(d,c){if(!d)return;for(const x of d)if(!docs.some(y=>y.id===x.id))docs.push(Object.assign({},x,{g:GV}));const cs=st.get('codigos_'+U,[]);if(!cs.includes(c)){cs.push(c);st.set('codigos_'+U,cs)}lista_()}
 const LIDOS=new Set();function prot(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString().slice(-6).padStart(6,'0')}
