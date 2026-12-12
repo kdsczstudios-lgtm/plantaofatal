@@ -42,6 +42,11 @@ tr:first-child td{background:#e3ebf0;font-weight:600;font-size:12px;text-transfo
 .ntf-b{flex:1;min-width:0}.ntf-t{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#222}.ntf-t span{color:#777;font-size:12px;white-space:nowrap}
 .ntf-p{font-size:14px;color:#555;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ntf-c.ab .ntf-p{white-space:normal;color:#333;line-height:1.4}
 .ntf-d{text-align:center;color:#ffffffcc;font-size:12px;margin-top:2px}
+@keyframes pulso{0%{box-shadow:0 0 0 0 #2b8ac4aa}100%{box-shadow:0 0 0 14px #2b8ac400}}
+@keyframes batida{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+button{transition:transform .12s}button:active{transform:scale(.96)}button.pulso{animation:pulso .55s ease-out}
+.chama{animation:pulso 1.8s ease-out infinite}.bd:not(.ok){display:inline-block;animation:batida 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button.pulso,.chama,.bd{animation:none!important}}
 </style></head><body>
 <header style="display:flex;gap:12px;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="40" height="40">
   <circle cx="60" cy="60" r="58" fill="#1d4e5f"/>
@@ -53,7 +58,7 @@ tr:first-child td{background:#e3ebf0;font-weight:600;font-size:12px;text-transfo
 <div id="sbar" class="hide"></div>
 <main>
 <div id="news"></div>
-<div id="login" class="card hide"><b>Autenticação de usuário</b><div style="font-size:13px;color:var(--mu)">Informe suas credenciais de acesso ao SGH-SI.</div><label for="us">Usuário</label><input id="us" autocomplete="off" autocapitalize="none" placeholder="nome.sobrenome"><label for="pw">Senha</label><input id="pw" type="password" autocomplete="off"><label>Unidade</label><input value="HRSI — Pronto-Socorro Adulto" readonly style="background:#eef2f5;color:#4b5d68"><button onclick="entrar()">Entrar no sistema</button><div id="lmsg" class="msg"></div><div class="lgpd">Acesso restrito a colaboradores autorizados. Todas as operações são registradas e auditadas conforme a LGPD (Lei 13.709/2018). Em caso de problemas, ramal 2200 (TI).</div></div></div>
+<div id="login" class="card hide"><b>Autenticação de usuário</b><div style="font-size:13px;color:var(--mu)">Informe suas credenciais de acesso ao SGH-SI.</div><label for="us">Usuário</label><input id="us" autocomplete="off" autocapitalize="none" placeholder="nome.sobrenome"><label for="pw">Senha</label><input id="pw" type="password" autocomplete="off"><label>Unidade</label><input value="HRSI — Pronto-Socorro Adulto" readonly style="background:#eef2f5;color:#4b5d68"><button class="chama" onclick="entrar()">Entrar no sistema</button><div id="lmsg" class="msg"></div><div class="lgpd">Acesso restrito a colaboradores autorizados. Todas as operações são registradas e auditadas conforme a LGPD (Lei 13.709/2018). Em caso de problemas, ramal 2200 (TI).</div></div></div>
 <div id="mp" class="hide">
 <div class="tabs" id="mtabs"></div><div id="mbody"></div><button onclick="sair()" style="background:#8b1e1e">Sair</button></div>
 <div id="app" class="hide">
@@ -263,6 +268,7 @@ function notifs(ms){const cor=['#4a90e2','#34b84a','#e8833a','#9b59b6','#e2445c'
 const ini=n=>n.replace(/^(Dra?\.|Enf\.|Sr\.?|Sra\.?)\s*/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const h=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%cor.length;
 return `<div class="ntf"><div class="ntf-h"><span>Perdidas</span><span class="ntf-n">${ms.length}</span></div>${ms.map((m,i)=>`<div class="ntf-c${i===0&&ms.length>1?' pilha':''}" onclick="this.classList.toggle('ab')"><div class="ntf-a" style="background:${cor[h(m.de)]}">${esc(ini(m.de))}</div><div class="ntf-b"><div class="ntf-t"><b>${esc(m.de)}</b><span>${esc(m.quando)}</span></div><div class="ntf-p">${esc(m.txt)}</div></div></div>`).join('')}<div class="ntf-d">Toque numa mensagem para ler inteira</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.remove('pulso');void b.offsetWidth;b.classList.add('pulso')});
 function sair(){sbar.classList.add('hide');if(PL){PL.close();PL=null}KEYP=null;mp.classList.add('hide');M=null;ever.innerHTML='';U='';docs=[];app.classList.add('hide');news.classList.remove('hide');us.value='';lista.innerHTML='';ver.innerHTML=''}
 function add(d,c){if(!d)return;for(const x of d)if(!docs.some(y=>y.id===x.id))docs.push(Object.assign({},x,{g:GV}));const cs=st.get('codigos_'+U,[]);if(!cs.includes(c)){cs.push(c);st.set('codigos_'+U,cs)}lista_()}
 const LIDOS=new Set();function prot(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString().slice(-6).padStart(6,'0')}
