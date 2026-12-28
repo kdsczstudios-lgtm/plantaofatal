@@ -107,7 +107,7 @@ if(u===MU){const t=dec(MU+':'+pw.value.trim(),MBLOB);if(t.startsWith('OK{')){M=J
 if(s){const t=dec(u+':'+pw.value.trim(),s);if(t.startsWith('OK{'))p=JSON.parse(t.slice(2))}
 if(!p){lmsg.textContent="Usuário ou senha incorretos.";return}
 U=u;docs=[];lmsg.textContent='';ouvir(u,pw.value.trim());pw.value='';login.classList.add('hide');app.classList.remove('hide');
-const f=p.perfil;PERFIL=f;const ini=f.nome.replace(/^(Dra?\.|Enf\.)\s*/,'').split(' ').map(x=>x[0]).join('').slice(0,2);ola.innerHTML=`<button onclick="perfil()"><span class="rosto" ${f.cart?`style="background-image:url(${f.cart});background-size:128px auto;background-position:50% 23%"`:''}>${f.cart?'':esc(ini)}</span><span><b>${esc(f.nome)}</b><small>Ver meu crachá</small></span></button>`;document.body.classList.add('jog');a6.innerHTML='';LIDOS.clear();for(const x of st.get('lidos_'+u,[]))LIDOS.add(x);NOITE=null;ever.innerHTML=NOITE0;EVG=null;placarTela(null);
+const f=p.perfil;PERFIL=f;const ini=f.nome.replace(/^(Dra?\.|Enf\.)\s*/,'').split(' ').map(x=>x[0]).join('').slice(0,2);ola.innerHTML=`<button onclick="perfil()"><span class="rosto" ${f.cart?`style="background-image:url(${f.cart});background-size:104px auto;background-position:-32px -47px"`:''}>${f.cart?'':esc(ini)}</span><span><b>${esc(f.nome)}</b><small>Ver meu crachá</small></span></button>`;document.body.classList.add('jog');a6.innerHTML='';LIDOS.clear();for(const x of st.get('lidos_'+u,[]))LIDOS.add(x);NOITE=null;ever.innerHTML=NOITE0;EVG=null;placarTela(null);
 a3.innerHTML=notifs(f.msgs);
 enviar({k:'entrou'});for(const x of p.docs)docs.push(x);lista_();limpaFolha();notas.value=st.get('notas_'+U,'');const pg=st.get('pol_'+U,null);policia(pg);aba(pg?1:3)}
 // g = partida em que a polícia já chegou; null = ainda não
