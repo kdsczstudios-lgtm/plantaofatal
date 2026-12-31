@@ -161,7 +161,7 @@ const SS={get(){for(const s of ['sessionStorage','localStorage'])try{const v=JSO
 function volta_(){const s=SS.get();if(!s)return;us.value=s.u;pw.value=s.p;entrar(s)}
 function guardaAba(a){const s=SS.get();if(s&&s.a!==a){s.a=a;SS.set(s)}}
 function entrar(re){const u=us.value.trim().toLowerCase(),sen=pw.value.trim(),s=USERS[u];let p=null;if(u==='tv'){location.hash='tv='+sen;tvAbre();return}
-if(u===MU){const t=dec(MU+':'+pw.value.trim(),MBLOB);if(t.startsWith('OK{')){M=JSON.parse(t.slice(2));pw.value='';lmsg.textContent='';login.classList.add('hide');mp.classList.remove('hide');document.body.classList.add('mestre');if(!re)SS.set({u,p:sen});mTab(re&&MNAV.some(x=>x[0]===re.a)?re.a:'Ao vivo');mLive();PLC={};placar();return}}
+if(u===MU){const t=dec(MU+':'+pw.value.trim(),MBLOB);if(t.startsWith('OK{')){M=JSON.parse(t.slice(2));pw.value='';lmsg.textContent='';login.classList.add('hide');mp.classList.remove('hide');document.body.classList.add('mestre');if(!re)SS.set({u,p:sen});mTab(re&&MNAV.some(x=>x[0]===re.a)?re.a:'Ao vivo');pnEspera();mLive();PLC={};return}}
 if(s){const t=dec(u+':'+pw.value.trim(),s);if(t.startsWith('OK{'))p=JSON.parse(t.slice(2))}
 if(!p){lmsg.textContent="Usuário ou senha incorretos.";return}
 U=u;docs=[];G=st.get('g_'+u,null);if(!re)SS.set({u,p:sen});const dg=st.get('docs_'+u,[])||[];lmsg.textContent='';ouvir(u,pw.value.trim());pw.value='';login.classList.add('hide');app.classList.remove('hide');
@@ -220,21 +220,21 @@ function muS(s){return s.tvm=s.tvm||{it:[],fi:[],vt:{},ps:{},ds:{},zo:0,ul:''}}
 function muPes(s){const m=muS(s),n=s.emJogo.length;return [...MUPES,...s.emJogo.map((id,i)=>[id,jg(id).nome,jg(id).setor.replace(/ \(.*/,''),MUL*(i+.5)/n,720])].map(([id,nm,fn,x,y])=>({id,tp:'pe',n:nm,s:fn,x:(m.ps[id]||[x])[0],y:(m.ps[id]||[0,y])[1],z:(m.sz||{})[id]||1,v:Object.values(m.vt).filter(v=>v===id).length,ds:m.ds[id]?1:0}))}
 function muLivre(s){const oc=[...muPes(s),...muS(s).it];let b=[800,430],bd=-1;for(let y=270;y<=590;y+=80)for(let x=110;x<=1490;x+=115){const d=Math.min(...oc.map(o=>Math.hypot((o.x-x)*.8,(o.y-y)*1.25)))-Math.abs(x-800)/40;if(d>bd){bd=d;b=[x,y]}}return b}
 // confere tudo que vem do celular antes de aceitar
-function muAplica(s,u,o){const m=muS(s),j=M.jog.find(x=>x.login===u),nm=j?j.curto:'O mestre',tx=(v,n)=>String(v||'').replace(/\s+/g,' ').trim().slice(0,n),pes=muPes(s),ac=id=>m.it.find(i=>i.id===id)||pes.find(p=>p.id===id),num=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
-const nov=(i,ult)=>{if(m.it.length>=40)return false;[i.x,i.y]=muLivre(s);m.it.push(i);m.zo=i.id+'~'+Date.now();m.ul=ult;return true};
-if(o.t==='doc'){const id='D'+tx(o.d,30);if(!tx(o.n,90)||/^D(B\d|G3)$/.test(id))return false;if(m.it.some(i=>i.id===id)){m.zo=id+'~'+Date.now();m.ul=nm+' mostrou de novo: '+tx(o.n,90);return true}return nov({id,tp:'doc',n:tx(o.n,90),l:tx(o.l,420),f:/^sala\/[0-9a-f]{10}\.jpg$/.test(o.f)?o.f:'',pa:tx(o.pa,160),por:nm,u},nm+' pregou uma pista: '+tx(o.n,90))}
-if(o.t==='nota'){const l=tx(o.x,120);return !!l&&nov({id:'N'+Date.now().toString(36)+rng(99),tp:'nota',n:'',l,por:o.an?'':nm,u},o.an?'Alguém deixou uma anotação sem assinar':nm+' escreveu uma anotação')}
+function muAplica(s,u,o,t=Date.now()){const m=muS(s),j=M.jog.find(x=>x.login===u),nm=j?j.curto:'O mestre',tx=(v,n)=>String(v||'').replace(/\s+/g,' ').trim().slice(0,n),pes=muPes(s),ac=id=>m.it.find(i=>i.id===id)||pes.find(p=>p.id===id),num=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
+const nov=(i,ult)=>{if(m.it.length>=40)return false;[i.x,i.y]=muLivre(s);m.it.push(i);m.zo=i.id+'~'+t;m.ul=ult;return true};
+if(o.t==='doc'){const id='D'+tx(o.d,30);if(!tx(o.n,90)||/^D(B\d|G3)$/.test(id))return false;if(m.it.some(i=>i.id===id)){m.zo=id+'~'+t;m.ul=nm+' mostrou de novo: '+tx(o.n,90);return true}return nov({id,tp:'doc',n:tx(o.n,90),l:tx(o.l,420),f:/^sala\/[0-9a-f]{10}\.jpg$/.test(o.f)?o.f:'',pa:tx(o.pa,160),por:nm,u},nm+' pregou uma pista: '+tx(o.n,90))}
+if(o.t==='nota'){const l=tx(o.x,120);return !!l&&nov({id:'N'+t.toString(36),tp:'nota',n:'',l,por:o.an?'':nm,u},o.an?'Alguém deixou uma anotação sem assinar':nm+' escreveu uma anotação')}
 if(o.t==='fio'){const a=ac(o.a),b=ac(o.b);if(!a||!b||a===b)return false;m.fi=m.fi.filter(f=>!(f.a===o.a&&f.b===o.b||f.a===o.b&&f.b===o.a));m.fi.push({a:o.a,b:o.b,x:tx(o.x,32)});m.fi=m.fi.slice(-40);m.ul=nm+' ligou '+(a.n||'uma anotação')+' a '+(b.n||'uma anotação');return true}
 if(o.t==='corta'){const n=m.fi.length;m.fi=m.fi.filter(f=>!(f.a===o.a&&f.b===o.b));m.ul=nm+' cortou um fio';return m.fi.length<n}
 if(o.t==='mv'){const c=ac(o.id);if(!c)return false;const x=num(o.x,90,MUL-90),y=num(o.y,70,MUA-90);if(c.tp==='pe')m.ps[o.id]=[x,y];else{c.x=x;c.y=y}return true}
 if(o.t==='sz'){const c=ac(o.id),z=+o.z;if(!c||!MUZ.includes(z))return false;if(c.tp==='pe')(m.sz=m.sz||{})[o.id]=z;else c.z=z;return true}
 if(o.t==='vt'){if(o.p&&!pes.some(p=>p.id===o.p&&p.id!=='varela'))return false;if(o.p)m.vt[u]=o.p;else delete m.vt[u];m.ul=o.p?'Uma suspeita nova sobre '+ac(o.p).n:'Alguém retirou uma suspeita';return true}
 if(o.t==='ds'){if(!pes.some(p=>p.id===o.p&&p.id!=='varela'))return false;if(m.ds[o.p])delete m.ds[o.p];else m.ds[o.p]=1;m.ul=nm+(m.ds[o.p]?' tirou da lista: ':' voltou a suspeitar de: ')+ac(o.p).n;return true}
-if(o.t==='zo'){if(!m.it.some(i=>i.id===o.id))return false;m.zo=o.id+'~'+Date.now();return true}
+if(o.t==='zo'){if(!m.it.some(i=>i.id===o.id))return false;m.zo=o.id+'~'+t;return true}
 if(o.t==='rm'){const i=m.it.find(i=>i.id===o.id);if(!i||(j&&i.u!==u))return false;m.it=m.it.filter(x=>x!==i);m.fi=m.fi.filter(f=>f.a!==o.id&&f.b!==o.id);m.ul=nm+' tirou '+(i.n?'uma pista':'uma anotação')+' do mural';return true}return false}
-function muRecebe(v){const s=mS(),k=v.u+v.t;s.tvf=s.tvf||[];if(s.tvf.includes(k)||!s.policia||!M.jog.some(j=>j.login===v.u&&s.emJogo.includes(j.id)))return;s.tvf=[...s.tvf,k].slice(-400);muAplica(s,v.u,v.op||{});MS_.set(s);muJa()}
+function muRecebe(v){const s=mS(),k=v.u+v.t;s.tvf=s.tvf||[];if(s.tvf.includes(k)||!s.policia||!M.jog.some(j=>j.login===v.u&&s.emJogo.includes(j.id)))return;s.tvf=[...s.tvf,k].slice(-400);muAplica(s,v.u,v.op||{},v.t);MS_.set(s,1);muJa()}
 function muJa(){clearTimeout(MUTM);MUTM=setTimeout(mandaMural,120)}
-async function mandaMural(){if(!M)return;if(MUB){muJa();return}MUB=true;const s=mS(),m=muS(s),pe=s.policia?muPes(s):[],g=s.jogo||'0';let falhou=false;
+async function mandaMural(){if(!M||!PN.ok)return;if(MUB){muJa();return}MUB=true;const s=mS(),m=muS(s),pe=s.policia?muPes(s):[],g=s.jogo||'0';let falhou=false;
 const vai=async(j,o)=>{const k=JSON.stringify(o);if(MUC[j.id]===k)return;if(await manda(j,o,'mu-'+j.id))MUC[j.id]=k;else falhou=true};
 await conta([{id:'tv'},...(s.policia?s.emJogo.map(jg):[])],j=>j.id==='tv'?vai({id:'tv',login:'tv',pin:tvPin()},{g,mu:{pol:!!s.policia,tu:s.turno,pe,it:m.it.map(({u,...i})=>i),fi:m.fi,zo:m.zo,ul:m.ul}}):vai(j,{g,ms:{pe,it:m.it.map(i=>({id:i.id,tp:i.tp,n:i.n,l:i.tp==='nota'?i.l:'',f:i.f,x:i.x,y:i.y,z:i.z||1,eu:i.u===j.login?1:0})),fi:m.fi,vt:m.vt[j.login]||''}}));
 if(s.policia){const r=await muRostos(),o={g,mr:Object.fromEntries(s.emJogo.filter(i=>r[i]).map(i=>[i,r[i]]))},k=JSON.stringify(o);if(MUC.rostos!==k){if(await manda({id:'tv',login:'tv',pin:tvPin()},o,'mu-rostos'))MUC.rostos=k;else falhou=true}}
@@ -301,10 +301,10 @@ const T=['O que você lembra da noite','Seu segredo (não é o crime)','Seu segr
 NOITE=Object.assign(d,{T});noiteTela();selos();return true}}return false}
 
 let M=null,MT='Partida';const ENVIOU={};
-const MS_={get(){const d={emJogo:null,sort:null,turno:1,led:{},rel:0,ver:false,cadu:0,cumplice:null};const v=st.get('mestre_state',null);return Object.assign(d,v||{})},set(v){st.set('mestre_state',v);clearTimeout(PLT);PLT=setTimeout(placar,600)}};
+const MS_={get(){const d={emJogo:null,sort:null,turno:1,led:{},rel:0,ver:false,cadu:0,cumplice:null};const v=st.get('mestre_state',null);return Object.assign(d,v||{})},set(v,so){const a=st.get('mestre_state',null);st.set('mestre_state',v);pnMuda(a,v,so);clearTimeout(PLT);PLT=setTimeout(placar,600)}};
 let PLT=0,PLC={},PLB=false;const hora=t=>String((7+t)%24).padStart(2,'0')+'h';
 // manda a cada jogador o turno e o saldo dele, só quando mudam
-async function placar(){mandaMural();if(!M||PLB)return;PLB=true;const s=mS();let falhou=false;await conta(s.emJogo,async id=>{const v={g:s.jogo||'0',tu:s.turno,sa:saldo(s,id)},k=JSON.stringify(v);if(PLC[id]===k)return;if(await manda(jg(id),v,'tu-'+id))PLC[id]=k;else falhou=true});PLB=false;const z=mS();if(M&&(falhou||z.emJogo.some(i=>PLC[i]!==JSON.stringify({g:z.jogo||'0',tu:z.turno,sa:saldo(z,i)})))){clearTimeout(PLT);PLT=setTimeout(placar,falhou?8000:600)}}
+async function placar(){mandaMural();if(!M||!PN.ok||PLB)return;PLB=true;const s=mS();let falhou=false;await conta(s.emJogo,async id=>{const v={g:s.jogo||'0',tu:s.turno,sa:saldo(s,id)},k=JSON.stringify(v);if(PLC[id]===k)return;if(await manda(jg(id),v,'tu-'+id))PLC[id]=k;else falhou=true});PLB=false;const z=mS();if(M&&(falhou||z.emJogo.some(i=>PLC[i]!==JSON.stringify({g:z.jogo||'0',tu:z.turno,sa:saldo(z,i)})))){clearTimeout(PLT);PLT=setTimeout(placar,falhou?8000:600)}}
 let PLV=null;function placarTela(v){const novo=PLV&&v&&v.tu!==PLV.tu;PLV=v;if(U&&v)st.set('plv_'+U,v);if(U&&a6.innerHTML&&(novo||!v))agir();plc.innerHTML=v?`Turno <b>${+v.tu}</b> · ${hora(+v.tu)}<br><b style="color:${v.sa<0?'#8b1e1e':'inherit'}">${R$(+v.sa)}</b>`:'<span style="color:var(--mu)">Aguardando<br>o mestre</span>';if(novo)aviso('Começou o turno '+v.tu+' · '+hora(+v.tu))}
 const R$=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR');
 function mS(){const s=MS_.get();if(!s.emJogo)s.emJogo=M.jog.filter(j=>j.core).map(j=>j.id);return s}
@@ -418,20 +418,54 @@ w.onmessage=e=>{vivo=Date.now();const x=new Uint8Array(e.data),b=new Uint8Array(
 if(h>>4===2){if(d[1])return cai();c.ok=true;c.n=0;c.assina()}else if(h>>4===4){const k=d[0]<<8|d[1],f=c.ack.get(k);c.ack.delete(k);if(f)f()}else if(h>>4===9){c.sub=true;estado()}
 else if(h>>4===3){const tl=d[0]<<8|d[1],q=h>>1&3,o=2+tl+(q?2:0);if(q)w.send(pac(0x40,[d[2+tl],d[3+tl]]));recebe(TD.decode(d.subarray(2,2+tl)),TD.decode(d.subarray(o)),h&1)}}}},
 assina(){if(c.ok&&ASSI)c.w.send(pac(0x82,[0,1,...mstr(ASSI.f),1]))},
-async pub(top,txt,ate){while(Date.now()<ate){if(c.ok&&c.w.readyState===1){const k=c.pid=c.pid%65000+2;const r=await new Promise(r=>{c.ack.set(k,()=>r(1));c.w.send(pac(0x33,[...mstr(top),k>>8,k&255,...TE.encode(txt)]));setTimeout(()=>r(0),6000)});if(r)return true;c.ack.delete(k)}else await espera(200)}throw 0}};c.abre();return c}
+async pub(top,txt,ate,q=0x33){while(Date.now()<ate){if(c.ok&&c.w.readyState===1){const k=c.pid=c.pid%65000+2;const r=await new Promise(r=>{c.ack.set(k,()=>r(1));c.w.send(pac(q,[...mstr(top),k>>8,k&255,...TE.encode(txt)]));setTimeout(()=>r(0),6000)});if(r)return true;c.ack.delete(k)}else await espera(200)}throw 0}};c.abre();return c}
 function ligar(){if(!CX.length)for(const u of MQ)CX.push(conexao(u))}
 function desliga(){ASSI=null;for(const c of CX.splice(0)){c.fim=true;if(c.w)c.cai()}}
 function estado(){if(ASSI)ASSI.est(CX.some(c=>c.sub))}
 function recebe(top,txt,ret){const i=txt.indexOf('~');if(!ASSI||i<0||VISTO.has(top+txt.slice(0,i)))return;VISTO.add(top+txt.slice(0,i));const re=txt[i+1]==='*';RX.push({id:top,t:parseInt(txt.slice(0,i),36),m:txt.slice(i+1+re),ret:ret||re});clearTimeout(RXT);RXT=setTimeout(()=>{const l=RX.sort((a,b)=>a.t-b.t);RX=[];for(const x of l)if(ASSI)ASSI.msg(x)},ret?300:60)}
 function canal(f,msg,est){VISTO.clear();RX=[];const s=ASSI={f,msg,est};ligar();CX.forEach(c=>c.assina());return{close(){if(ASSI===s)ASSI=null}}}
 // k fixo substitui a mensagem anterior (turno e saldo, por exemplo); sem k, cada uma fica guardada
-async function posta(pasta,b,k,j){ligar();const top=TOPIC+pasta+(k||Date.now().toString(36)+Math.random().toString(36).slice(2,8)),ts=Date.now().toString(36);
+async function posta(pasta,b,k,j){ligar();const top=TOPIC+pasta+(k||Date.now().toString(36)+Math.random().toString(36).slice(2,8)),ts=(TSU=Math.max(Date.now(),TSU+1)).toString(36);
 try{await Promise.any(CX.map(c=>c.pub(top,ts+'~'+b,Date.now()+20000)))}catch(x){aviso('Não consegui enviar. Confira a internet e tente de novo.');return false}
-if(b!=='Q'){const n=M?'saiu':'saiu_'+U;st.set(n,(st.get(n,[])||[]).filter(x=>x.top!==top).concat({top,ts,b,j}).slice(-400))}return true}
-function solto(top,txt){for(const c of CX)c.pub(top,txt,Date.now()+20000).catch(()=>{})}
+if(b!=='Q'){const n=M?'saiu':'saiu_'+U;st.set(n,(st.get(n,[])||[]).filter(x=>x.top!==top).concat({top,ts,b,j}).slice(-400));if(M)pnSai({x:{top,ts,b,j}})}return true}
+let TSU=0;const PN={dev:Math.random().toString(36).slice(2,10),ok:true,t:0,ft:0,p:{},x:[],fila:[]};
+const PNM=['led','obj','feito','resp','est','mur'];
+const pnV=()=>st.get('mestre_v',null)||{c:0,p:{}};
+// um item por campo; nas listas por pessoa ou por carta, um item por chave
+const pnPlano=s=>{const r={};for(const k in s){if(PNM.includes(k)&&s[k]){for(const q in s[k])r[k+'/'+q]=s[k][q]}else r[k]=s[k]}return r};
+const pnIni=s=>s?s.ini||Math.max((s.desde||0)*1000,...(s.lib||[]).map(x=>x.t||0)):-1;
+async function pnK(){return PN.k||(PN.k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',TE.encode('painel'+M.priv.d)),'AES-GCM',false,['encrypt','decrypt']))}
+async function pnDiz(o){if(!M)return;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await pnK(),TE.encode(JSON.stringify(Object.assign({dev:PN.dev},o))));ligar();solto(TOPIC+'/e/pn-'+PN.dev,(TSU=Math.max(Date.now(),TSU+1)).toString(36)+'~'+b64i(iv)+'.'+b64i(ct),0x32)}
+const b64i=a=>{let s='';for(const x of new Uint8Array(a))s+=String.fromCharCode(x);return btoa(s)};
+const pnTudo=oi=>pnDiz({g:mS().jogo,ini:pnIni(st.get('mestre_state',null)),s:st.get('mestre_state',null),v:pnV(),tem:(st.get('saiu',[])||[]).map(x=>[x.top,x.ts]),pin:st.get('tvpin',null),oi});
+function pnSai(o){Object.assign(PN.p,o.p);if(o.x)PN.x.push(o.x);clearTimeout(PN.ft);PN.ft=setTimeout(()=>{const g=mS().jogo,p=PN.p,x=PN.x;PN.p={};PN.x=[];if(Object.keys(p).length)pnDiz({g,p});pnLote(g,x)},150)}
+function pnLote(g,l){let a=[],n=0;for(const x of l){if(n+x.b.length>60000&&a.length){pnDiz({g,x:a});a=[];n=0}a.push(x);n+=x.b.length}if(a.length)pnDiz({g,x:a})}
+// shortcut: se os dois aparelhos mudarem o mesmo campo no mesmo instante, vale um só; juntar as listas se houver dois mestres
+function pnMuda(a,v,so){const V=pnV();if(v.ini&&v.ini!==(a||{}).ini){st.set('mestre_v',{c:V.c,p:{}});PN.p={};PN.x=[];pnTudo();return}
+const A=pnPlano(a||{}),B=pnPlano(v),p={};for(const k of new Set([...Object.keys(A),...Object.keys(B)]))if(JSON.stringify(A[k])!==JSON.stringify(B[k])){V.p[k]=[V.c+1,PN.dev];p[k]=[V.c+1,PN.dev,B[k]]}
+if(!Object.keys(p).length)return;V.c++;st.set('mestre_v',V);if(!so)pnSai({p})}
+function pnJunta(p){const s=mS(),V=pnV();for(const k in p){const [n,d,v]=p[k],c=V.p[k];if(c&&(c[0]>n||c[0]===n&&c[1]>=d))continue;V.p[k]=[n,d];V.c=Math.max(V.c,n);const i=k.indexOf('/'),o=i<0?s:s[k.slice(0,i)]=s[k.slice(0,i)]||{},q=i<0?k:k.slice(i+1);if(v===undefined||v===null&&i>=0)delete o[q];else o[q]=v}st.set('mestre_state',s);st.set('mestre_v',V);PLC={};MUC={}}
+async function pnOuve(m){let o;try{const [iv,ct]=m.split('.');o=JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(iv)},await pnK(),ub64(ct))))}catch(x){return}if(o.dev===PN.dev||!M)return;
+const eu=st.get('mestre_state',null),meu=pnIni(eu);let adotei=false;
+if(o.pin){const p=st.get('tvpin',null);if(!p||o.pin<p){st.set('tvpin',o.pin);MUC={}}}
+if(o.tem){if(o.s&&(!eu||o.g!==eu.jogo)){if(o.ini>meu||o.ini===meu&&!o.oi){adotei=true;st.set('mestre_state',o.s);st.set('mestre_v',o.v);st.set('saiu',[]);PN.p={};PN.x=[];PLC={};MUC={};LV.ev=LV.ev.filter(v=>v.k==='entrou'||v.g===o.g);st.set('mestre_ev',LV.ev);LV.vistos=new Set()}}
+else if(o.s){const f=pnPlano(o.s),p={};for(const k in o.v.p)p[k]=[...o.v.p[k],f[k]];pnJunta(p)}
+if(o.g===mS().jogo){const t=new Map(o.tem);pnLote(o.g,(st.get('saiu',[])||[]).filter(x=>!t.has(x.top)||t.get(x.top)<x.ts))}
+if(o.oi||adotei)pnTudo();if(!o.oi)pnPronto()}
+else if(o.g!==mS().jogo){pnTudo(1);return}
+if(o.p)pnJunta(o.p);
+if(o.x){const l=new Map((st.get('saiu',[])||[]).map(x=>[x.top,x]));for(const x of o.x){TSU=Math.max(TSU,parseInt(x.ts,36));const y=l.get(x.top);if(!y||y.ts<x.ts){l.delete(x.top);l.set(x.top,x)}}st.set('saiu',[...l.values()].slice(-400));if(!o.p)return}
+pnTela()}
+// até ouvir os outros painéis, nada sai deste: ele pode estar com um turno velho
+function pnEspera(){PN.ok=false;mp.inert=true;clearTimeout(PN.t);PN.t=setTimeout(pnPronto,4000)}
+function pnOi(){PN.ok=false;clearTimeout(PN.t);PN.t=setTimeout(pnPronto,1000);pnTudo(1)}
+function pnPronto(){clearTimeout(PN.t);mp.inert=false;if(PN.ok||!M)return;PN.ok=true;for(const i of PN.fila.splice(0))reenvia(i);placar();pnTela()}
+let PNR=0;function pnTela(){clearTimeout(PNR);if(!M)return;mBarra();const a=document.activeElement;if(FIO||mbody.querySelector('.pega')||mbody.contains(a)&&a.matches('input:not([type=checkbox]),select,textarea')){PNR=setTimeout(pnTela,1500);return}
+if(MT==='Mundo'){const s=mS();exams.innerHTML=mExames(s);mortes.innerHTML=mMortes(s)}else if(MT!=='Liberar')mRender()}
+function solto(top,txt,q){for(const c of CX)c.pub(top,txt,Date.now()+20000,q).catch(()=>{})}
 function reenvia(id){ligar();for(const x of st.get(M?'saiu':'saiu_'+U,[])||[])if(!id||!x.j||x.j===id)solto(x.top,x.ts+'~*'+x.b)}
 function faxina(){ligar();for(const t of new Set([...(st.get('saiu',[])||[]).map(x=>x.top),...LV.ev.map(v=>v.id).filter(Boolean)]))if(!/\/(I|tu-\w+)$/.test(t))solto(t,'');st.set('saiu',[])}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)SUMIU=Date.now();else if(Date.now()-SUMIU>15000)CX.forEach(c=>{c.n=0;if(c.w)c.cai()})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)SUMIU=Date.now();else if(Date.now()-SUMIU>15000){if(M)pnEspera();CX.forEach(c=>{c.n=0;if(c.w)c.cai()})}});
 const conta=async(al,f)=>(await Promise.all(al.map(f))).filter(Boolean).length;
 async function manda(j,o,kf){try{const k=await kp(j.login,j.pin),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)));return await posta('/m/','L.'+b64(iv)+'.'+b64(ct),kf,j.id)}catch(x){return false}}
 function mCadu(){const s=mS(),k=s.cadu||0,ch=[2,1,0][Math.min(k,2)];s.cadu=k+1;MS_.set(s);dc.innerHTML=`<p class="t">Pedido nº ${k+1} · chance ${['67%','33%','0%'][Math.min(k,2)]}</p>`+((rng(3)<ch)?'<h2>Cadu atrasa</h2><p>O próximo laudo pedido chega um turno depois.</p>':'<h2>Cadu desconfia</h2><p>Ele não atrasa e conta ao delegado que a esposa pediu isso.</p>')}
@@ -525,7 +559,7 @@ async function mLive(){if(LV.es||LV.abrindo)return;LV.abrindo=true;try{const sk=
 // da partida atual, ou de antes de o jogador receber a partida
 const vale=v=>{const s=mS();return v.g&&v.k!=='entrou'?v.g===(s.jogo||'0'):v.t/1000>(s.desde||0)-600};
 if(!LV.ev.length)LV.ev=(st.get('mestre_ev',[])||[]).filter(vale);let vez=Promise.resolve();
-LV.es=canal(TOPIC+'/e/+',d=>{vez=vez.then(async()=>{try{const v=await abreEv(d.m,sk);v.id=d.id;if(!M)return;if(v.u==='tv'){if(v.k==='entrou'){MUC={};mandaMural()}return}if(!vale(v))return;if(v.k==='mural'){muRecebe(v);return}if(v.k==='entrou')reenvia(M.jog.find(x=>x.login===v.u).id);if(LV.ev.some(x=>x.u===v.u&&x.t===v.t&&x.k===v.k))return;if(v.k==='entrou')LV.ev=LV.ev.filter(x=>x.u!==v.u||x.k!=='entrou');LV.ev.push(v);LV.ev.sort((a,b)=>a.t-b.t);st.set('mestre_ev',LV.ev);if(MT==='Ao vivo'&&!(mbody.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))mRender();else mBarra()}catch(x){}})},ok=>{if(LV.ok===ok)return;LV.ok=ok;if(ok)posta('/m/','Q','Q');if(MT==='Ao vivo'&&!mbody.contains(document.activeElement))mRender()})}catch(x){LV.erro=true}LV.abrindo=false}
+LV.es=canal(TOPIC+'/e/+',d=>{vez=vez.then(async()=>{try{if(d.id.includes('/e/pn-')){await pnOuve(d.m);return}const v=await abreEv(d.m,sk);v.id=d.id;if(!M)return;if(v.u==='tv'){if(v.k==='entrou'){MUC={};mandaMural()}return}if(!vale(v))return;if(v.k==='mural'){muRecebe(v);return}if(v.k==='entrou'){const i=M.jog.find(x=>x.login===v.u).id;if(PN.ok)reenvia(i);else PN.fila.push(i)}if(LV.ev.some(x=>x.u===v.u&&x.t===v.t&&x.k===v.k))return;if(v.k==='entrou')LV.ev=LV.ev.filter(x=>x.u!==v.u||x.k!=='entrou');LV.ev.push(v);LV.ev.sort((a,b)=>a.t-b.t);st.set('mestre_ev',LV.ev);if(MT==='Ao vivo'&&!(mbody.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)))mRender();else mBarra()}catch(x){}})},ok=>{if(LV.ok===ok)return;LV.ok=ok;if(ok){posta('/m/','Q','Q');pnOi()}if(MT==='Ao vivo'&&!mbody.contains(document.activeElement))mRender()})}catch(x){LV.erro=true}LV.abrindo=false}
 const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 function entrega(v){if(!v.cod)return '';const c=v.cod.split(' ')[0],d=decI(c);if(!d)return '';const para=d.p==='RS'?d.s:d.t;
 return `<div style="margin:2px 0 10px 12px"><button style="width:auto;margin:0;padding:7px 10px;font-size:13px;background:#2e7d4f" onclick="mEntrega(this,'${c}',${para},${d.p==='RS'&&d.re?d.t:-1})">Entregar a ${esc(TEAM[para].nome)}</button></div>`}
@@ -571,7 +605,7 @@ const destBar=s=>`<div class="card"><b>Enviar para</b><select onchange="DEST=thi
 function libBtns(t,dest){const vistos=new Set(),out=[];for(const m of String(t).matchAll(/[A-Za-z0-9#]+(?:-[A-Z0-9]{3,4})?/g)){const c=m[0];if(vistos.has(c)||c.length<4)continue;vistos.add(c);if(tenta(c.toLowerCase())||decI(c))out.push(c)}
 const nome=c=>{const d=tenta(c.toLowerCase());return d?d.map(x=>x.titulo).join(' + '):({CV:'convite',RS:'resposta',BL:'bilhete'})[c.slice(0,2).toUpperCase()]||c};
 return out.map(c=>`<button style="width:auto;padding:7px 10px;margin:4px 6px 0 0;background:#2e7d4f;font-size:13px;text-align:left" onclick="libBtn(this,'${c}'${dest?`,'${dest}'`:''})">Liberar: ${esc(nome(c))}</button>`).join('')}
-async function mInicio(s){faxina();s.jogo=Math.random().toString(36).slice(2,8);s.mortes=[];s.exames=[];s.policia=false;s.noites=false;s.feito={};s.lib=[];s.est={};s.fios=[];s.cart=[];s.diario=[];s.tvm=null;s.tvf=[];MS_.set(s);PLC={};MUC={};await posta('/m/','I.'+s.jogo,'I');placar()}
+async function mInicio(s){faxina();s.jogo=Math.random().toString(36).slice(2,8);s.ini=Math.max(Date.now(),(s.ini||0)+1);s.mortes=[];s.exames=[];s.policia=false;s.noites=false;s.feito={};s.lib=[];s.est={};s.fios=[];s.cart=[];s.diario=[];s.tvm=null;s.tvf=[];MS_.set(s);PLC={};MUC={};await posta('/m/','I.'+s.jogo,'I');placar()}
 let KEYP=null,PL=null,G=null,GV=null,EVG=null,QUIET=false;
 
 // começa outra partida neste celular; mensagem mais velha que a partida atual não conta
